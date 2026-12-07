@@ -21,6 +21,21 @@ if ( ! class_exists( 'PNFPB_Token_Cleanup_Migrations' ) ) {
 		public static function run_migrations() {
 			global $wpdb;
 
+			$installed_version = (string) get_option( 'pnfpb_token_cleanup_migration_version', '' );
+			$is_admin_or_cron  = is_admin()
+				|| ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() )
+				|| ( defined( 'DOING_CRON' ) && DOING_CRON );
+
+			if ( $installed_version === self::$migration_version ) {
+				if ( ! $is_admin_or_cron ) {
+					return true;
+				}
+
+				if ( self::tables_exist() ) {
+					return true;
+				}
+			}
+
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 			$charset_collate = $wpdb->get_charset_collate();
@@ -87,9 +102,13 @@ if ( ! class_exists( 'PNFPB_Token_Cleanup_Migrations' ) ) {
 			dbDelta( $trash_sql );
 			dbDelta( $runs_sql );
 			dbDelta( $events_sql );
-			update_option( 'pnfpb_token_cleanup_migration_version', self::$migration_version );
 
-			return self::tables_exist();
+			$tables_ready = self::tables_exist();
+			if ( $tables_ready ) {
+				update_option( 'pnfpb_token_cleanup_migration_version', self::$migration_version );
+			}
+
+			return $tables_ready;
 		}
 
 		/** Check whether all cleanup tables exist. */
