@@ -430,7 +430,7 @@ $nonce = wp_create_nonce( 'pnfpb_cleanup_nonce' );
 			e.preventDefault();
 
 			const $form = $(this);
-			const $submit = $form.find('input[type="submit"]');
+			const $submit = $form.find('input[name="pnfpb_save_schedule_settings"]');
 			const $settingsResult = $('#pnfpb-cleanup-settings-result');
 			const originalText = $submit.val();
 
